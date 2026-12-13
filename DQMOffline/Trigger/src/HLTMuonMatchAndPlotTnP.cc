@@ -184,8 +184,7 @@ bool HLTMuonMatchAndPlotTnP::passTagFilterMatching(const reco::Muon& muon,
   return false;
 }
 
-bool HLTMuonMatchAndPlotTnP::passTagTrigger(const TriggerResults& triggerResults,
-                                            const TriggerNames& trigNames) const {
+bool HLTMuonMatchAndPlotTnP::passTagTrigger(const TriggerResults& triggerResults, const TriggerNames& trigNames) const {
   if (tagTriggers_.empty())
     return true;
   for (unsigned int i = 0; i < triggerResults.size(); ++i) {
@@ -301,8 +300,8 @@ MuonCollection HLTMuonMatchAndPlotTnP::selectedMuons(const MuonCollection& allMu
   return reducedMuons;
 }
 
-TriggerObjectCollection HLTMuonMatchAndPlotTnP::selectedTriggerObjects(
-    const TriggerObjectCollection& triggerObjects, const TriggerEvent& triggerSummary) const {
+TriggerObjectCollection HLTMuonMatchAndPlotTnP::selectedTriggerObjects(const TriggerObjectCollection& triggerObjects,
+                                                                       const TriggerEvent& triggerSummary) const {
   InputTag filterTag(moduleLabel_, "", hltProcessName_);
   size_t filterIndex = triggerSummary.filterIndex(filterTag);
   TriggerObjectCollection selectedObjects;
