@@ -213,7 +213,8 @@ _offlineHLTSource4HLTMonitorPDPh2 = cms.Sequence(
     trackingMonitorHLT *                  # tracking
     egmTrackingMonitorHLT *               # EGM tracking
     hltToOfflineTrackValidatorSequence *  # Relative Online to Offline performace
-    vertexingMonitorHLT                   # vertexing
+    vertexingMonitorHLT *                 # vertexing
+    muonMonitorHLT
 )
 
 # remove Strip HLT monitoring in the phase-2 sequence

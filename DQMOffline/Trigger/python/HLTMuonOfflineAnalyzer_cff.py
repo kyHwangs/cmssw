@@ -1,6 +1,7 @@
 import FWCore.ParameterSet.Config as cms
 
 from DQMOffline.Trigger.HLTMuonOfflineAnalyzer_cfi import hltMuonOfflineAnalyzer
+from DQMOffline.Trigger.HLTMuonOfflineAnalyzerTnP_cfi import hltMuonOfflineAnalyzerTnP
 
 globalMuonParams = cms.PSet(
     d0Cut = cms.untracked.double(2.0),
@@ -17,18 +18,10 @@ globalAnalyzer.destination = "HLT/Muon/DistributionsGlobal"
 globalAnalyzer.targetParams = globalMuonParams
 #globalAnalyzer.probeParams = cms.PSet()
 
-# ADDED
-globalAnalyzerTnP = hltMuonOfflineAnalyzer.clone()
-globalAnalyzerTnP.destination = "HLT/Muon/DistributionsTnP"
-globalAnalyzerTnP.targetParams = globalMuonParams
-globalAnalyzerTnP.plotCuts.L3DeltaR = cms.untracked.double(0.10)
-globalAnalyzerTnP.hltPathsToCheck = cms.vstring(
-    "HLT_IsoMu24_v",
-    "HLT_Mu50_v",
-    "HLT_CascadeMu100_v",
-    "HLT_HighPtTkMu100_v",
-    "HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_v",
-)
+globalAnalyzerTnP = hltMuonOfflineAnalyzerTnP.clone()
+globalAnalyzerTnP.targetParams = globalMuonParams.clone()
+
+muonMonitorHLT = globalAnalyzerTnP.clone()
 
 refPathsList = cms.vstring(
     "HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_v", # alive
@@ -76,6 +69,7 @@ hltMuonOfflineAnalyzers = cms.Sequence(
 from Configuration.Eras.Modifier_pA_2016_cff import pA_2016
 from Configuration.Eras.Modifier_ppRef_2017_cff import ppRef_2017
 from Configuration.ProcessModifiers.pp_on_AA_cff import pp_on_AA
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
 
 for muAna in [globalAnalyzer.targetParams, 
               globalAnalyzerRef.targetParams]:
@@ -85,3 +79,25 @@ for muAna in [globalAnalyzer.binParams,
               globalAnalyzerRef.binParams]:
     for e in [pA_2016, ppRef_2017, pp_on_AA]:
 	    e.toModify(muAna, ptCoarse = cms.untracked.vdouble(0.,1.,2.,3.,4.,5.,7.,9.,12.,15.,20.,30.,40.))
+
+phase2_common.toModify(muonMonitorHLT,
+    hltPathsToCheck = cms.vstring(
+        "HLT_IsoMu24_FromL1TkMuon",
+        "HLT_Mu50_FromL1TkMuon",
+    ),
+)
+phase2_common.toModify(muonMonitorHLT.binParams,
+    NVertex = cms.untracked.vdouble(*[float(x) for x in range(0, 251, 10)]),
+    z0 = cms.untracked.vdouble(100, -25.0, 25.0),
+)
+phase2_common.toModify(muonMonitorHLT.tnpParams,
+    tagMinPt = cms.untracked.double(26.0),
+    tagTriggers = cms.untracked.vstring("HLT_IsoMu24_FromL1TkMuon"),
+    tagFilterSubstrings = cms.untracked.vstring(
+        "hltL3crIsoL1TkSingleMu22L3f24QL3trkIsoRegionalNewFiltered0p07EcalHcalHgcalTrk"
+    ),
+    probePtCuts = cms.VPSet(
+        cms.PSet(pattern = cms.string("Mu50_FromL1TkMuon"), minPt = cms.double(52.0)),
+        cms.PSet(pattern = cms.string("IsoMu24_FromL1TkMuon"), minPt = cms.double(26.0)),
+    ),
+)
