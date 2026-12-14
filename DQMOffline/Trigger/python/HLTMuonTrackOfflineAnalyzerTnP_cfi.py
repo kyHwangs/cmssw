@@ -31,5 +31,11 @@ hltMuonTrackOfflineAnalyzerTnP = DQMEDAnalyzer(
             matchDeltaR=cms.double(0.1),
             matchRelPt=cms.double(-1.0),
         ),
+        cms.PSet(
+            name=cms.string("MergedMuonTrack"),
+            src=cms.InputTag("hltPhase2L3MuonMerged"),
+            matchDeltaR=cms.double(0.1),
+            matchRelPt=cms.double(-1.0),
+        ),
     ),
 )
