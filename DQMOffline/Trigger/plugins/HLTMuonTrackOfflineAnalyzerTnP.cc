@@ -102,18 +102,16 @@ HLTMuonTrackOfflineAnalyzerTnP::HLTMuonTrackOfflineAnalyzerTnP(const edm::Parame
       trigSummaryToken_([&]() {
         const auto tags = iConfig.getParameter<edm::ParameterSet>("inputTags");
         auto sumTag = tags.getParameter<edm::InputTag>("triggerSummary");
-        return consumes<trigger::TriggerEvent>(
-            edm::InputTag(sumTag.label(), sumTag.instance(), hltProcessName_));
+        return consumes<trigger::TriggerEvent>(edm::InputTag(sumTag.label(), sumTag.instance(), hltProcessName_));
       }()),
       trigResultsToken_([&]() {
         const auto tags = iConfig.getParameter<edm::ParameterSet>("inputTags");
         auto resTag = tags.getParameter<edm::InputTag>("triggerResults");
-        return consumes<edm::TriggerResults>(
-            edm::InputTag(resTag.label(), resTag.instance(), hltProcessName_));
+        return consumes<edm::TriggerResults>(edm::InputTag(resTag.label(), resTag.instance(), hltProcessName_));
       }()),
       tagMinPt_(iConfig.getParameter<edm::ParameterSet>("tnpParams").getUntrackedParameter<double>("tagMinPt")),
-      tagTriggers_(
-          iConfig.getParameter<edm::ParameterSet>("tnpParams").getUntrackedParameter<std::vector<std::string>>("tagTriggers")),
+      tagTriggers_(iConfig.getParameter<edm::ParameterSet>("tnpParams")
+                       .getUntrackedParameter<std::vector<std::string>>("tagTriggers")),
       tagFilterSubstrings_(iConfig.getParameter<edm::ParameterSet>("tnpParams")
                                .getUntrackedParameter<std::vector<std::string>>("tagFilterSubstrings")),
       tagMatchDeltaR_(
@@ -123,12 +121,10 @@ HLTMuonTrackOfflineAnalyzerTnP::HLTMuonTrackOfflineAnalyzerTnP(const edm::Parame
       requireTightPFIso_(
           iConfig.getParameter<edm::ParameterSet>("tnpParams").getUntrackedParameter<bool>("requireTightPFIso")),
       pfIsoCut_(iConfig.getParameter<edm::ParameterSet>("tnpParams").getUntrackedParameter<double>("pfIsoCut")),
-      pairMassMin_(
-          iConfig.getParameter<edm::ParameterSet>("tnpParams").getUntrackedParameter<double>("pairMassMin")),
-      pairMassMax_(
-          iConfig.getParameter<edm::ParameterSet>("tnpParams").getUntrackedParameter<double>("pairMassMax")),
-      requireOppositeCharge_(iConfig.getParameter<edm::ParameterSet>("tnpParams")
-                                 .getUntrackedParameter<bool>("requireOppositeCharge")) {
+      pairMassMin_(iConfig.getParameter<edm::ParameterSet>("tnpParams").getUntrackedParameter<double>("pairMassMin")),
+      pairMassMax_(iConfig.getParameter<edm::ParameterSet>("tnpParams").getUntrackedParameter<double>("pairMassMax")),
+      requireOppositeCharge_(
+          iConfig.getParameter<edm::ParameterSet>("tnpParams").getUntrackedParameter<bool>("requireOppositeCharge")) {
   loadBinParams(iConfig);
 
   const auto &colls = iConfig.getParameter<std::vector<edm::ParameterSet>>("collections");
@@ -255,9 +251,9 @@ bool HLTMuonTrackOfflineAnalyzerTnP::isTightMuonID(const reco::Muon &muon,
 
 bool HLTMuonTrackOfflineAnalyzerTnP::isTightPFIsolation(const reco::Muon &muon) const {
   const reco::MuonPFIsolation pfIso = muon.pfIsolationR04();
-  const double iso = (pfIso.sumChargedHadronPt +
-                      std::max(0., pfIso.sumNeutralHadronEt + pfIso.sumPhotonEt - 0.5 * pfIso.sumPUPt)) /
-                     muon.pt();
+  const double iso =
+      (pfIso.sumChargedHadronPt + std::max(0., pfIso.sumNeutralHadronEt + pfIso.sumPhotonEt - 0.5 * pfIso.sumPUPt)) /
+      muon.pt();
   return iso < pfIsoCut_;
 }
 
@@ -329,8 +325,7 @@ bool HLTMuonTrackOfflineAnalyzerTnP::isTagMuon(const reco::Muon &muon,
   return passTagFilterMatching(muon, triggerSummary);
 }
 
-bool HLTMuonTrackOfflineAnalyzerTnP::isProbeMuon(const reco::Muon &muon,
-                                                 const reco::VertexCollection &vertices) const {
+bool HLTMuonTrackOfflineAnalyzerTnP::isProbeMuon(const reco::Muon &muon, const reco::VertexCollection &vertices) const {
   if (std::abs(muon.eta()) > probeMaxEta_) {
     return false;
   }
