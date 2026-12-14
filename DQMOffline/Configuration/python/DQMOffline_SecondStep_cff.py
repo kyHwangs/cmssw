@@ -139,6 +139,11 @@ DQMOffline_SecondStepPOG = cms.Sequence(
 HLTMonitoringClient = cms.Sequence(trackingMonitorClientHLT * trackEfficiencyMonitoringClientHLT * trackingForDisplacedJetMonitorClientHLT * hltVerticesMonitoringClient)
 HLTMonitoringClientPA= cms.Sequence(trackingMonitorClientHLT * PAtrackingMonitorClientHLT)
 
+from Configuration.Eras.Modifier_phase2_tracker_cff import phase2_tracker
+_HLTMonitoringClientPh2 = HLTMonitoringClient.copy()
+_HLTMonitoringClientPh2 += hltMuonEfficienciesTnP
+phase2_tracker.toReplaceWith(HLTMonitoringClient, _HLTMonitoringClientPh2)
+
 DQMOffline_SecondStep = cms.Sequence(
                                       DQMOffline_SecondStep_PreDPG *
                                       DQMOffline_SecondStep_PrePOG *
