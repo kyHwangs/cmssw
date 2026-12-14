@@ -39,4 +39,5 @@ hltMuonOfflineAnalyzerTnP = DQMEDAnalyzer(
             cms.PSet(pattern=cms.string("Mu8"), minPt=cms.double(10.0)),
         ),
     ),
+    stageMuonCollections=cms.VPSet(),
 )

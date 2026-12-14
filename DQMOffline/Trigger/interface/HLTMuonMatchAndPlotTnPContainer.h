@@ -14,6 +14,7 @@
 #include "DataFormats/BeamSpot/interface/BeamSpot.h"
 
 #include <string>
+#include <utility>
 #include <vector>
 
 class HLTMuonMatchAndPlotTnPContainer {
@@ -21,7 +22,10 @@ public:
   typedef dqm::legacy::DQMStore DQMStore;
 
   HLTMuonMatchAndPlotTnPContainer(edm::ConsumesCollector &&, const edm::ParameterSet &);
-  ~HLTMuonMatchAndPlotTnPContainer() { plotters_.clear(); }
+  ~HLTMuonMatchAndPlotTnPContainer() {
+    plotters_.clear();
+    stageMuonPlotters_.clear();
+  }
 
   void addPlotter(const edm::ParameterSet &, std::string, std::string, bool);
   void beginRun(DQMStore::IBooker &, const edm::Run &, const edm::EventSetup &);
@@ -30,6 +34,10 @@ public:
 
 private:
   std::vector<HLTMuonMatchAndPlotTnP> plotters_;
+  std::vector<HLTMuonMatchAndPlotTnP> stageMuonPlotters_;
+  std::vector<edm::EDGetTokenT<reco::MuonCollection>> stageMuonTokens_;
+  std::vector<double> stageMuonMatchDeltaR_;
+
   edm::EDGetTokenT<reco::BeamSpot> bsToken_;
   edm::EDGetTokenT<reco::MuonCollection> muonToken_;
   edm::EDGetTokenT<reco::VertexCollection> pvToken_;

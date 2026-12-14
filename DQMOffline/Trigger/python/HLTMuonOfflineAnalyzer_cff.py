@@ -2,6 +2,7 @@ import FWCore.ParameterSet.Config as cms
 
 from DQMOffline.Trigger.HLTMuonOfflineAnalyzer_cfi import hltMuonOfflineAnalyzer
 from DQMOffline.Trigger.HLTMuonOfflineAnalyzerTnP_cfi import hltMuonOfflineAnalyzerTnP
+from DQMOffline.Trigger.HLTMuonTrackOfflineAnalyzerTnP_cfi import hltMuonTrackOfflineAnalyzerTnP
 
 globalMuonParams = cms.PSet(
     d0Cut = cms.untracked.double(2.0),
@@ -22,6 +23,7 @@ globalAnalyzerTnP = hltMuonOfflineAnalyzerTnP.clone()
 globalAnalyzerTnP.targetParams = globalMuonParams.clone()
 
 muonMonitorHLT = globalAnalyzerTnP.clone()
+muonTrackMonitorHLT = hltMuonTrackOfflineAnalyzerTnP.clone()
 
 refPathsList = cms.vstring(
     "HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_v", # alive
@@ -86,11 +88,13 @@ phase2_common.toModify(muonMonitorHLT,
         "HLT_Mu50_FromL1TkMuon",
     ),
 )
-phase2_common.toModify(muonMonitorHLT.binParams,
+phase2_binParams = dict(
     NVertex = cms.untracked.vdouble(*[float(x) for x in range(0, 251, 10)]),
     z0 = cms.untracked.vdouble(100, -25.0, 25.0),
 )
-phase2_common.toModify(muonMonitorHLT.tnpParams,
+phase2_common.toModify(muonMonitorHLT.binParams, **phase2_binParams)
+phase2_common.toModify(muonTrackMonitorHLT.binParams, **phase2_binParams)
+phase2_tnpParams = dict(
     tagMinPt = cms.untracked.double(26.0),
     tagTriggers = cms.untracked.vstring("HLT_IsoMu24_FromL1TkMuon"),
     tagFilterSubstrings = cms.untracked.vstring(
@@ -99,5 +103,21 @@ phase2_common.toModify(muonMonitorHLT.tnpParams,
     probePtCuts = cms.VPSet(
         cms.PSet(pattern = cms.string("Mu50_FromL1TkMuon"), minPt = cms.double(52.0)),
         cms.PSet(pattern = cms.string("IsoMu24_FromL1TkMuon"), minPt = cms.double(26.0)),
+    ),
+)
+phase2_common.toModify(muonMonitorHLT.tnpParams, **phase2_tnpParams)
+phase2_common.toModify(muonTrackMonitorHLT.tnpParams, **phase2_tnpParams)
+phase2_common.toModify(muonMonitorHLT,
+    stageMuonCollections = cms.VPSet(
+        cms.PSet(
+            name = cms.string("L3MuonNoID"),
+            src = cms.InputTag("hltPhase2L3MuonsNoID"),
+            matchDeltaR = cms.double(0.1),
+        ),
+        cms.PSet(
+            name = cms.string("L3Muon"),
+            src = cms.InputTag("hltPhase2L3Muons"),
+            matchDeltaR = cms.double(0.1),
+        ),
     ),
 )

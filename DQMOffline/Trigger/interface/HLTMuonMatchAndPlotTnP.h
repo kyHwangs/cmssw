@@ -35,6 +35,14 @@ public:
                edm::Handle<trigger::TriggerEvent> &,
                edm::Handle<edm::TriggerResults> &,
                const edm::TriggerNames &);
+  void analyzeHltMuons(edm::Handle<reco::MuonCollection> &,
+                       edm::Handle<reco::BeamSpot> &,
+                       edm::Handle<reco::VertexCollection> &,
+                       edm::Handle<trigger::TriggerEvent> &,
+                       edm::Handle<edm::TriggerResults> &,
+                       const edm::TriggerNames &,
+                       edm::Handle<reco::MuonCollection> &,
+                       double matchDeltaR);
   void endRun(const edm::Run &, const edm::EventSetup &);
 
 private:
@@ -63,6 +71,13 @@ private:
   bool passTagTrigger(const edm::TriggerResults &, const edm::TriggerNames &) const;
   double calculateInvariantMass(const reco::Muon &, const reco::Muon &) const;
   double probeMinPt() const;
+  void fillTnPEfficiency(reco::MuonCollection &,
+                         const std::vector<size_t> &,
+                         edm::Handle<reco::BeamSpot> &,
+                         edm::Handle<reco::VertexCollection> &,
+                         edm::Handle<trigger::TriggerEvent> &,
+                         edm::Handle<edm::TriggerResults> &,
+                         const edm::TriggerNames &);
 
   std::string hltProcessName_;
   std::string destination_;

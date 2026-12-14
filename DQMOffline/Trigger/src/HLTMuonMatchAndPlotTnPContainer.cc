@@ -10,6 +10,10 @@ using namespace trigger;
 
 HLTMuonMatchAndPlotTnPContainer::HLTMuonMatchAndPlotTnPContainer(ConsumesCollector&& iC, const ParameterSet& pset) {
   plotters_.clear();
+  stageMuonPlotters_.clear();
+  stageMuonTokens_.clear();
+  stageMuonMatchDeltaR_.clear();
+
   string hltProcessName = pset.getParameter<string>("hltProcessName");
   ParameterSet inputTags = pset.getParameter<ParameterSet>("inputTags");
   InputTag resTag = inputTags.getParameter<InputTag>("triggerResults");
@@ -21,6 +25,16 @@ HLTMuonMatchAndPlotTnPContainer::HLTMuonMatchAndPlotTnPContainer(ConsumesCollect
   bsToken_ = iC.consumes<BeamSpot>(inputTags.getParameter<InputTag>("beamSpot"));
   muonToken_ = iC.consumes<MuonCollection>(inputTags.getParameter<InputTag>("recoMuon"));
   pvToken_ = iC.consumes<VertexCollection>(inputTags.getParameter<InputTag>("offlinePVs"));
+
+  if (pset.existsAs<vector<ParameterSet>>("stageMuonCollections")) {
+    const vector<ParameterSet> stageColls = pset.getParameter<vector<ParameterSet>>("stageMuonCollections");
+    for (auto const& coll : stageColls) {
+      const string name = coll.getParameter<string>("name");
+      stageMuonTokens_.push_back(iC.mayConsume<MuonCollection>(coll.getParameter<InputTag>("src")));
+      stageMuonMatchDeltaR_.push_back(coll.getParameter<double>("matchDeltaR"));
+      stageMuonPlotters_.emplace_back(pset, name, name, true);
+    }
+  }
 }
 
 void HLTMuonMatchAndPlotTnPContainer::addPlotter(const edm::ParameterSet& pset,
@@ -35,10 +49,14 @@ void HLTMuonMatchAndPlotTnPContainer::beginRun(DQMStore::IBooker& iBooker,
                                                const edm::EventSetup& iSetup) {
   for (auto& plotter : plotters_)
     plotter.beginRun(iBooker, iRun, iSetup);
+  for (auto& plotter : stageMuonPlotters_)
+    plotter.beginRun(iBooker, iRun, iSetup);
 }
 
 void HLTMuonMatchAndPlotTnPContainer::endRun(const edm::Run& iRun, const edm::EventSetup& iSetup) {
   for (auto& plotter : plotters_)
+    plotter.endRun(iRun, iSetup);
+  for (auto& plotter : stageMuonPlotters_)
     plotter.endRun(iRun, iSetup);
 }
 
@@ -81,4 +99,15 @@ void HLTMuonMatchAndPlotTnPContainer::analyze(const edm::Event& iEvent, const ed
 
   for (auto& plotter : plotters_)
     plotter.analyze(allMuons, beamSpot, vertices, triggerSummary, triggerResults, trigNames);
+
+  for (size_t i = 0; i < stageMuonPlotters_.size(); ++i) {
+    Handle<MuonCollection> hltMuons;
+    iEvent.getByToken(stageMuonTokens_.at(i), hltMuons);
+    if (!hltMuons.isValid()) {
+      LogWarning("HLTMuonMatchAndPlotTnP") << "Missing stage muon collection at index " << i;
+      continue;
+    }
+    stageMuonPlotters_.at(i).analyzeHltMuons(
+        allMuons, beamSpot, vertices, triggerSummary, triggerResults, trigNames, hltMuons, stageMuonMatchDeltaR_.at(i));
+  }
 }

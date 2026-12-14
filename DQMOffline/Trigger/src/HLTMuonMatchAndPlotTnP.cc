@@ -92,7 +92,29 @@ void HLTMuonMatchAndPlotTnP::analyze(Handle<MuonCollection>& allMuons,
   const TriggerObjectCollection& allTriggerObjects = triggerSummary->getObjects();
   TriggerObjectCollection hltMuons = selectedTriggerObjects(allTriggerObjects, *triggerSummary);
   vector<size_t> matches = matchByDeltaR(targetMuons, hltMuons, plotCuts_[triggerLevel_ + "DeltaR"]);
+  fillTnPEfficiency(targetMuons, matches, beamSpot, vertices, triggerSummary, triggerResults, trigNames);
+}
 
+void HLTMuonMatchAndPlotTnP::analyzeHltMuons(Handle<MuonCollection>& allMuons,
+                                             Handle<BeamSpot>& beamSpot,
+                                             Handle<VertexCollection>& vertices,
+                                             Handle<TriggerEvent>& triggerSummary,
+                                             Handle<TriggerResults>& triggerResults,
+                                             const edm::TriggerNames& trigNames,
+                                             Handle<MuonCollection>& hltMuons,
+                                             double matchDeltaR) {
+  MuonCollection targetMuons = selectedMuons(*allMuons);
+  vector<size_t> matches = matchByDeltaR(targetMuons, *hltMuons, matchDeltaR);
+  fillTnPEfficiency(targetMuons, matches, beamSpot, vertices, triggerSummary, triggerResults, trigNames);
+}
+
+void HLTMuonMatchAndPlotTnP::fillTnPEfficiency(MuonCollection& targetMuons,
+                                               const vector<size_t>& matches,
+                                               Handle<BeamSpot>& beamSpot,
+                                               Handle<VertexCollection>& vertices,
+                                               Handle<TriggerEvent>& triggerSummary,
+                                               Handle<TriggerResults>& triggerResults,
+                                               const edm::TriggerNames& trigNames) {
   for (size_t i = 0; i < targetMuons.size(); ++i) {
     Muon& tagCandidate = targetMuons[i];
     if (!isTagMuon(tagCandidate, *vertices, *triggerSummary, *triggerResults, trigNames))
